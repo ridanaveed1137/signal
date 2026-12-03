@@ -1,7 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import PostCard from "@/components/PostCard";
 import SplitFlap from "@/components/SplitFlap";
-import FallingText from "@/components/FallingText";
 
 export const revalidate = 60;
 
@@ -39,7 +38,7 @@ export default async function SearchPage({
       {term ? (
         <>
           <p className="mb-2 text-2xl font-bold">
-            <FallingText text={term} />
+            {term}
           </p>
           <p className="mo mb-8">
             {posts?.length ?? 0} result{posts?.length === 1 ? "" : "s"}

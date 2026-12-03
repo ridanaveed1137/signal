@@ -10,7 +10,6 @@ import Visual from "@/components/Visual";
 import PostCard from "@/components/PostCard";
 import ReadingProgress from "@/components/ReadingProgress";
 import ViewTracker from "@/components/ViewTracker";
-import ReadingProgress from "@/components/ReadingProgress";
 
 export const revalidate = 60;
 
@@ -52,9 +51,7 @@ function headingsOf(body: string) {
   return out;
 }
 
-export default async function PostPage({
-  params,
-  export async function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
@@ -74,6 +71,9 @@ export default async function PostPage({
     description: post.summary ?? undefined,
   };
 }
+
+export default async function PostPage({
+  params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
@@ -123,7 +123,6 @@ export default async function PostPage({
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 p-6">
       <ReadingProgress />
-      <h1>{post.title}</h1>
 
       <figure
         className="mb-8"
