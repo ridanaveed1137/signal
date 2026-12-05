@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import HomePage from "@/components/HomePage";
 
-export const revalidate = 60;
+// Render on every request. The site runs on Cloudflare without an ISR cache set
+// up, so a timed "revalidate" page can 404 there.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Signal",
