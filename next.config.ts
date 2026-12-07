@@ -1,10 +1,5 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-};
-
-export default nextConfig;
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
@@ -13,9 +8,13 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
 ];
 
-const nextConfig = {
+const nextConfig: NextConfig = {
+  // keep any options that were already in your original nextConfig here
+
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
 };
+
 export default nextConfig;
+```[cite: 6]
