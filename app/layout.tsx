@@ -14,6 +14,7 @@ import CommandPalette from "@/components/CommandPalette";
 import HideOnScroll from "@/components/HideOnScroll";
 
 export const metadata: Metadata = {
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
   title: "Signal",
   description:
     "Signal: trends, tools, research, and projects from the cybersecurity community.",
