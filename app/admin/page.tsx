@@ -187,12 +187,14 @@ export default function AdminPage() {
 
   const pending = useMemo(() => posts.filter((p) => p.status === "pending"), [posts]);
   const published = useMemo(() => posts.filter((p) => p.status === "published"), [posts]);
+  // papers are no longer part of the site, so they are left out of the stats
+  const counted = useMemo(() => published.filter((p) => p.type !== "paper"), [published]);
   const rejected = useMemo(() => posts.filter((p) => p.status === "rejected"), [posts]);
 
   // which kind of content readers prefer
   const byType = useMemo(() => {
     const m = new Map<string, { type: string; posts: number; views: number }>();
-    published.forEach((p) => {
+    counted.forEach((p) => {
       const r = m.get(p.type) ?? { type: p.type, posts: 0, views: 0 };
       r.posts += 1;
       r.views += getViews(p);
@@ -201,24 +203,19 @@ export default function AdminPage() {
     return Array.from(m.values()).sort(
       (a, b) => b.views - a.views || b.posts - a.posts
     );
-  }, [published]);
+  }, [counted]);
 
   const totalViews = byType.reduce((s, t) => s + t.views, 0);
   const maxTypeViews = Math.max(...byType.map((t) => t.views), 1);
-  const favourite = byType[0];
-  const share =
-    favourite && totalViews > 0
-      ? Math.round((favourite.views / totalViews) * 100)
-      : 0;
 
   // most viewed posts for the chosen type
   const topPosts = useMemo(
     () =>
-      published
+      counted
         .filter((p) => type === "all" || p.type === type)
         .sort((a, b) => getViews(b) - getViews(a))
         .slice(0, 8),
-    [published, type]
+    [counted, type]
   );
   const maxPostViews = Math.max(...topPosts.map(getViews), 1);
 
@@ -340,9 +337,7 @@ export default function AdminPage() {
                   label="Total views"
                   value={totalViews}
                   note={
-                    favourite && totalViews > 0
-                      ? `${typeLabel(favourite.type)} lead with ${share}%`
-                      : "no views recorded yet"
+                    totalViews > 0 ? "post reads" : "no views recorded yet"
                   }
                 />
                 <Tile
