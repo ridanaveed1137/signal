@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import SiteTracker from "@/components/SiteTracker";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/inter";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className="flex min-h-screen flex-col bg-bg text-tx">
+        <SiteTracker />
         <HideOnScroll>
           <Header />
         </HideOnScroll>

@@ -35,6 +35,13 @@ type Stats = {
   daily: { day: string; views: number }[];
 };
 
+type SiteStats = {
+  total_visits: number;
+  total_scrolls: number;
+  today: number;
+  daily: { day: string; views: number }[];
+};
+
 type Tab = "overview" | "review" | "licenses";
 
 const getViews = (p: Post) => p.views ?? 0;
@@ -67,6 +74,8 @@ export default function AdminPage() {
   const [requests, setRequests] = useState<LicenseRequest[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [statsErr, setStatsErr] = useState("");
+  const [site, setSite] = useState<SiteStats | null>(null);
+  const [siteErr, setSiteErr] = useState("");
   const [error, setError] = useState("");
 
   const [tab, setTab] = useState<Tab>("overview");
@@ -132,6 +141,24 @@ export default function AdminPage() {
       stale = true;
     };
   }, [state, days, type]);
+
+  // visits to the site itself (own tracking, separate from Cloudflare)
+  useEffect(() => {
+    if (state !== "ok") return;
+    let stale = false;
+    supabase.rpc("admin_site_views", { p_days: days }).then(({ data, error }) => {
+      if (stale) return;
+      if (error) {
+        setSiteErr(error.message);
+        return;
+      }
+      setSiteErr("");
+      setSite(data as SiteStats);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [state, days]);
 
   async function setStatus(id: string, status: Post["status"]) {
     setError("");
@@ -283,8 +310,17 @@ export default function AdminPage() {
                 </div>
               )}
 
+              {siteErr && (
+                <div className="rounded-2xl border border-ac/60 p-4 font-mono text-sm text-mu">
+                  <span className="text-ac">$</span> site visit tracking is not
+                  set up yet. Run{" "}
+                  <span className="text-tx">supabase/site-views.sql</span> in
+                  the Supabase SQL editor, then reload. ({siteErr})
+                </div>
+              )}
+
               {/* headline tiles */}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
                 <Tile
                   cream
                   label="Total users"
@@ -307,6 +343,15 @@ export default function AdminPage() {
                     favourite && totalViews > 0
                       ? `${typeLabel(favourite.type)} lead with ${share}%`
                       : "no views recorded yet"
+                  }
+                />
+                <Tile
+                  label="Site visits"
+                  value={site ? site.total_visits : null}
+                  note={
+                    site
+                      ? `${site.today} today · ${site.total_scrolls} scrolled`
+                      : "waiting for stats"
                   }
                 />
                 <Tile
@@ -414,6 +459,28 @@ export default function AdminPage() {
                   )}
                 </section>
               </div>
+
+              {/* site visits */}
+              <section className={card}>
+                <p className="mo">(Whole site)</p>
+                <h2 className="font-display mt-2 text-[clamp(26px,2.6vw,38px)] uppercase leading-[0.95]">
+                  Site visits over time
+                </h2>
+                <p className="mo mt-3">
+                  {site
+                    ? `${site.daily
+                        .reduce((s, d) => s + d.views, 0)
+                        .toLocaleString("en-US")} visits in ${days} days · one per visitor session`
+                    : "Loading…"}
+                </p>
+                {site ? (
+                  <AreaChart data={site.daily} />
+                ) : (
+                  <p className="mt-10 text-sm text-mu">
+                    {siteErr ? "Chart unavailable." : "Loading…"}
+                  </p>
+                )}
+              </section>
 
               {/* most viewed */}
               <section className={card}>
