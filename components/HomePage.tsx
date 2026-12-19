@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StartHere from "@/components/StartHere";
 import { supabase } from "@/lib/supabase";
 import { TOPICS } from "@/lib/topics";
 import { FIELD_NOTES } from "@/lib/fieldNotes";
@@ -296,6 +297,7 @@ export default async function HomePage() {
       </section>
 
       {/* ----------- A · the signal desk ----------- */}
+      <StartHere />
       {lead && (
         <Reveal>
           <section className={`${wrap} py-16 md:py-24`}>
@@ -348,71 +350,13 @@ export default async function HomePage() {
         </Reveal>
       )}
 
-      {/* ----------- B · latest signals ----------- */}
-      {latest.length > 0 && (
-        <section className="border-t border-paper/30">
-          <Reveal>
-            <div className={`${wrap} py-14`}>
-              <SectionHead
-                title="Latest signals"
-                index="02"
-                aside={`${latest.length} stories`}
-              />
-              <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-                <ol className="min-w-0 lg:col-span-8">
-                  {latest.map((p) => (
-                    <li key={p.id} className="border-b border-paper/25">
-                      <Link
-                        href={`/post/${p.slug}`}
-                        className="group grid grid-cols-1 gap-2 py-6 transition-all duration-300 hover:bg-paper/[0.05] md:grid-cols-[130px_1fr_auto] md:gap-6 md:px-3 md:hover:pl-5"
-                      >
-                        <div className="mo flex flex-row justify-between gap-2 text-mu md:flex-col md:justify-start">
-                          <span className="flex items-center gap-2">
-                            <span
-                              className="h-2 w-2 rounded-full"
-                              style={{ background: colorFor(p) }}
-                            />
-                            {labelFor(p)}
-                          </span>
-                        </div>
-                        <div className="min-w-0">
-                          <h3
-                            style={serif}
-                            className="text-[clamp(24px,2.6vw,38px)] leading-[1.05] [overflow-wrap:anywhere]"
-                          >
-                            {p.title}
-                          </h3>
-                          {p.summary && (
-                            <p className="mt-2 line-clamp-2 max-w-[62ch] text-sm text-mu">
-                              {p.summary}
-                            </p>
-                          )}
-                        </div>
-                        <span className="mo hidden items-center gap-2 self-center text-ac transition-transform group-hover:translate-x-1 md:flex">
-                          Read →
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ol>
-                <aside className="min-w-0 lg:col-span-4">
-                  <div className="lg:sticky lg:top-24">
-                    <IntelFeed events={events} />
-                  </div>
-                </aside>
-              </div>
-            </div>
-          </Reveal>
-        </section>
-      )}
-
       {/* ----------- C · explore the intelligence ----------- */}
       <section className="border-t border-paper/30">
         <Reveal>
           <div className={`${wrap} py-14`}>
             <SectionHead
               title="Explore the intelligence"
-              index="03"
+              index="02"
               aside="Four desks"
             />
             <ExploreIntel items={explore} />
@@ -541,38 +485,12 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ----------- archive ----------- */}
-      {archive.length > 0 && (
-        <section className="border-t border-paper/30">
-          <Reveal>
-            <div className={`${wrap} py-14`}>
-              <SectionHead
-                title="Archive"
-                index="06"
-                aside={`${archive.length} more`}
-              />
-              <ArchiveList
-                items={archive.map((p) => ({
-                  id: p.id,
-                  slug: p.slug,
-                  title: p.title,
-                  summary: p.summary ?? "",
-                  label: labelFor(p),
-                  color: colorFor(p),
-                  minutes: readMinutes(p.body),
-                  date: "",
-                }))}
-              />
-            </div>
-          </Reveal>
-        </section>
-      )}
 
       {/* ----------- field notes ----------- */}
       <section className="border-t border-paper/30">
         <Reveal>
           <div className={`${wrap} py-14`}>
-            <SectionHead title="Field notes" index="07" />
+            <SectionHead title="Field notes" index="05" />
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {FIELD_NOTES.map((note, i) => (
                 <div
